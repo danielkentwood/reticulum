@@ -1,0 +1,77 @@
+import { Meta } from '@storybook/blocks'
+
+<Meta title="Introduction" />
+
+# Reticulum
+
+**A React component library for beautiful graph visualizations**
+
+Reticulum transforms complex graph data into stunning, interactive visualizations with minimal effort. 
+Unlike existing tools that require extensive configuration, Reticulum provides curated aesthetic presets 
+that make your graph data instantly beautiful and engaging.
+
+## Features
+
+- 🎨 **Beautiful Themes**: Choose from constellation, minimal, and neural network themes
+- ⚡ **High Performance**: WebGL-powered rendering for smooth interactions
+- 🎯 **Layout Algorithms**: Force-directed and hierarchical layouts built-in
+- 🎮 **Interactive**: Pan, zoom, select, and hover interactions out of the box
+- 🎭 **Customizable**: Override any visual property while maintaining theme aesthetics
+- ♿ **Accessible**: Keyboard navigation and ARIA support
+- 📦 **TypeScript**: Full type safety and excellent IDE support
+
+## Quick Start
+
+```bash
+npm install reticulum
+```
+
+```tsx
+import { Reticulum } from 'reticulum'
+
+const data = {
+  nodes: [
+    { id: '1', label: 'Node 1' },
+    { id: '2', label: 'Node 2' },
+  ],
+  edges: [
+    { source: '1', target: '2' },
+  ],
+}
+
+function App() {
+  return (
+    <Reticulum
+      data={data}
+      theme="constellation"
+      layout="force-directed"
+      width={800}
+      height={600}
+    />
+  )
+}
+```
+
+## Themes
+
+### Constellation
+Space-inspired theme with glowing nodes and luminous edges. Perfect for knowledge graphs and research networks.
+
+### Minimal
+Clean, professional theme ideal for business presentations and dashboards.
+
+### Neural Network
+Biological/AI-inspired theme with gradient-filled nodes and organic animations.
+
+## Layouts
+
+### Force-Directed
+Physics-based layout that creates natural clustering. Best for general-purpose networks and social graphs.
+
+### Hierarchical
+Top-down tree-based arrangement. Perfect for org charts, dependency trees, and taxonomies.
+
+## Examples
+
+Explore the stories to see Reticulum in action with different themes, layouts, and customizations.
+
