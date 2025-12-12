@@ -17,7 +17,7 @@ export const constellationTheme: Theme = {
     edgeGlow: '#22d3ee',
   },
   edge: {
-    width: 2.0,
+    width: 1.5,
     opacity: 0.5,
     curved: false,
   },

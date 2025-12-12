@@ -1,6 +1,8 @@
-# Reticulum
+<div align="center">
+  <img src="public/reticulum.png" alt="Reticulum Logo" width="400" />
 
-> A React component library for beautiful graph visualizations
+  > A React component library for beautiful graph visualizations
+</div>
 
 [![npm version](https://badge.fury.io/js/reticulum.svg)](https://www.npmjs.com/package/reticulum)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

@@ -6,23 +6,23 @@ import './App.css'
 // Sample graph data
 const sampleData: GraphData = {
   nodes: [
-    { id: '1', label: 'Alice', size: 12, group: 'Engineering' },
-    { id: '2', label: 'Bob', size: 15, group: 'Engineering' },
-    { id: '3', label: 'Carol', size: 10, group: 'Design' },
-    { id: '4', label: 'Dave', size: 8, group: 'Design' },
-    { id: '5', label: 'Eve', size: 14, group: 'Product' },
-    { id: '6', label: 'Frank', size: 11, group: 'Product' },
-    { id: '7', label: 'Grace', size: 9, group: 'Engineering' },
+    { id: 'n1', label: 'Alice', size: 12, group: 'Engineering' },
+    { id: 'n2', label: 'Bob', size: 15, group: 'Engineering' },
+    { id: 'n3', label: 'Carol', size: 10, group: 'Design' },
+    { id: 'n4', label: 'Dave', size: 8, group: 'Design' },
+    { id: 'n5', label: 'Eve', size: 14, group: 'Product' },
+    { id: 'n6', label: 'Frank', size: 11, group: 'Product' },
+    { id: 'n7', label: 'Grace', size: 9, group: 'Engineering' },
   ],
   edges: [
-    { source: '1', target: '2', weight: 2, label: 'collaborates with' },
-    { source: '1', target: '3', weight: 1, label: 'mentors' },
-    { source: '2', target: '4', weight: 1, label: 'reports to' },
-    { source: '3', target: '4', weight: 2, label: 'works with' },
-    { source: '4', target: '5', weight: 1, label: 'coordinates with' },
-    { source: '5', target: '6', weight: 2, label: 'manages' },
-    { source: '6', target: '7', weight: 1, label: 'supports' },
-    { source: '7', target: '1', weight: 1, label: 'pairs with' },
+    { id: "e1", source: 'n1', target: 'n2', weight: 2, label: 'collaborates with' },
+    { id: "e2", source: 'n1', target: 'n3', weight: 1, label: 'mentors' },
+    { id: "e3", source: 'n2', target: 'n4', weight: 1, label: 'reports to' },
+    { id: "e4", source: 'n3', target: 'n4', weight: 2, label: 'works with' },
+    { id: "e5", source: 'n4', target: 'n5', weight: 1, label: 'coordinates with' },
+    { id: "e6", source: 'n5', target: 'n6', weight: 2, label: 'manages' },
+    { id: "e7", source: 'n6', target: 'n7', weight: 1, label: 'supports' },
+    { id: "e8", source: 'n7', target: 'n1', weight: 1, label: 'pairs with' },
   ],
 }
 
@@ -83,13 +83,7 @@ function App() {
       />
 
       <div style={{ marginTop: '20px', fontSize: '14px', color: '#666' }}>
-        <h3>Keyboard Controls:</h3>
-        <ul>
-          <li><strong>Tab / Shift+Tab:</strong> Navigate nodes</li>
-          <li><strong>Enter / Space:</strong> Select focused node</li>
-          <li><strong>Escape:</strong> Clear selection</li>
-          <li><strong>Mouse:</strong> Click to select, drag to pan, scroll to zoom</li>
-        </ul>
+        <strong>Mouse Controls:</strong> Click to select, drag to pan, scroll to zoom
       </div>
     </div>
   )
