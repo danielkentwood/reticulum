@@ -42,3 +42,6 @@ storybook-static/
 
 # Vitest
 .vitest/
+
+# Worktrees
+.worktrees/
