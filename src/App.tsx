@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Reticulum } from './components/Reticulum'
-import type { GraphData, ThemeName, LayoutAlgorithm, TooltipTrigger, TooltipPosition } from './types/graph'
+import type { GraphData, ThemeName, LayoutAlgorithm, TooltipTrigger, TooltipPosition, RendererType } from './types/graph'
 import './App.css'
 
 // Sample graph data
@@ -31,6 +31,7 @@ function App() {
   const [layout, setLayout] = useState<LayoutAlgorithm>('force-directed')
   const [tooltipTrigger, setTooltipTrigger] = useState<TooltipTrigger>('hover')
   const [tooltipPosition, setTooltipPosition] = useState<TooltipPosition>('element')
+  const [renderer, setRenderer] = useState<RendererType>('auto')
 
   return (
     <div style={{ display: 'flex', height: '100dvh', fontFamily: 'sans-serif' }}>
@@ -43,6 +44,7 @@ function App() {
           height="100%"
           interactive={true}
           tooltip={{ trigger: tooltipTrigger, position: tooltipPosition }}
+          renderer={renderer}
           onNodeClick={(node) => {
             console.log('Clicked node:', node)
           }}
@@ -94,6 +96,19 @@ function App() {
           >
             <option value="force-directed">Force-Directed</option>
             <option value="hierarchical">Hierarchical</option>
+          </select>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <label>Renderer</label>
+          <select
+            value={renderer}
+            onChange={(e) => setRenderer(e.target.value as RendererType)}
+            style={{ padding: '5px 8px' }}
+          >
+            <option value="auto">Auto</option>
+            <option value="svg">SVG</option>
+            <option value="webgl">WebGL</option>
           </select>
         </div>
 

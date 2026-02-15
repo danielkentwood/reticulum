@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { ReticulumProps, PositionedNode, PositionedEdge } from '../types/graph'
 import { GraphCanvas } from './GraphCanvas'
+import { SVGCanvas } from './SVGCanvas'
 import { Tooltip } from './Tooltip'
 import { normalizeGraphData } from '../utils/data-normalization'
 import { resolveTheme } from '../themes'
@@ -21,6 +22,7 @@ export function Reticulum({
   customization,
   controls,
   tooltip: tooltipConfig,
+  renderer = 'auto',
   accessibility,
 }: ReticulumProps) {
   const tooltipTrigger = tooltipConfig?.trigger ?? 'click'
@@ -181,20 +183,37 @@ export function Reticulum({
         }
       }}
     >
-      <GraphCanvas
-        layout={layout}
-        theme={theme}
-        customization={customization}
-        controls={controls}
-        onNodeClick={handleNodeClick}
-        onNodeHover={handleNodeHover}
-        onEdgeClick={handleEdgeClick}
-        onEdgeHover={handleEdgeHover}
-        tooltipTarget3D={tooltipTarget3D}
-        tooltipPositionMode={tooltipPosition}
-        width={width}
-        height={height}
-      />
+      {renderer === 'svg' || (renderer === 'auto' && normalizedData.nodes.length <= 100) ? (
+        <SVGCanvas
+          layout={layout}
+          theme={theme}
+          customization={customization}
+          controls={controls}
+          onNodeClick={handleNodeClick}
+          onNodeHover={handleNodeHover}
+          onEdgeClick={handleEdgeClick}
+          onEdgeHover={handleEdgeHover}
+          tooltipTarget={tooltipTarget3D}
+          tooltipPositionMode={tooltipPosition}
+          width={width}
+          height={height}
+        />
+      ) : (
+        <GraphCanvas
+          layout={layout}
+          theme={theme}
+          customization={customization}
+          controls={controls}
+          onNodeClick={handleNodeClick}
+          onNodeHover={handleNodeHover}
+          onEdgeClick={handleEdgeClick}
+          onEdgeHover={handleEdgeHover}
+          tooltipTarget3D={tooltipTarget3D}
+          tooltipPositionMode={tooltipPosition}
+          width={width}
+          height={height}
+        />
+      )}
 
       {interactive && (
         <Tooltip

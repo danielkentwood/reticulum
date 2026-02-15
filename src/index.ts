@@ -16,6 +16,7 @@ export type {
   TooltipConfig,
   TooltipTrigger,
   TooltipPosition,
+  RendererType,
 } from './types/graph'
 
 // Themes

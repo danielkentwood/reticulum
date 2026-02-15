@@ -1,5 +1,6 @@
 export type LayoutAlgorithm = 'force-directed' | 'hierarchical'
 export type ThemeName = 'constellation' | 'minimal' | 'neural'
+export type RendererType = 'auto' | 'svg' | 'webgl'
 
 export interface Node {
   id: string
@@ -104,6 +105,7 @@ export interface ReticulumProps {
   animation?: AnimationConfig
   controls?: Partial<ControlsConfig>
   tooltip?: TooltipConfig
+  renderer?: RendererType
   accessibility?: {
     ariaLabel?: string
   }
