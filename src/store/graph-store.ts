@@ -5,11 +5,13 @@ interface GraphState {
   hoveredId: string | null
   hoveredEdgeId: string | null
   focusId: string | null
+  tooltipScreenPosition: { x: number; y: number } | null
   setHovered: (id: string | null) => void
   setHoveredEdge: (id: string | null) => void
   toggleSelected: (id: string) => void
   clearSelection: () => void
   setFocus: (id: string | null) => void
+  setTooltipScreenPosition: (pos: { x: number; y: number } | null) => void
 }
 
 export const useGraphStore = create<GraphState>((set) => ({
@@ -17,6 +19,7 @@ export const useGraphStore = create<GraphState>((set) => ({
   hoveredId: null,
   hoveredEdgeId: null,
   focusId: null,
+  tooltipScreenPosition: null,
   setHovered: (id) => set({ hoveredId: id }),
   setHoveredEdge: (id) => set({ hoveredEdgeId: id }),
   toggleSelected: (id) =>
@@ -31,5 +34,6 @@ export const useGraphStore = create<GraphState>((set) => ({
     }),
   clearSelection: () => set({ selectedIds: new Set(), focusId: null }),
   setFocus: (id) => set({ focusId: id }),
+  setTooltipScreenPosition: (pos) => set({ tooltipScreenPosition: pos }),
 }))
 

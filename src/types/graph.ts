@@ -82,6 +82,14 @@ export interface Theme {
   }
 }
 
+export type TooltipTrigger = 'click' | 'hover'
+export type TooltipPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'element'
+
+export interface TooltipConfig {
+  trigger?: TooltipTrigger
+  position?: TooltipPosition
+}
+
 export interface ReticulumProps {
   data: GraphData
   theme: ThemeName | Theme
@@ -95,6 +103,7 @@ export interface ReticulumProps {
   customization?: CustomizationConfig
   animation?: AnimationConfig
   controls?: Partial<ControlsConfig>
+  tooltip?: TooltipConfig
   accessibility?: {
     ariaLabel?: string
   }

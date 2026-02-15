@@ -1,20 +1,58 @@
-import type { Node, Edge } from '../types/graph'
+import type { Node, Edge, TooltipTrigger, TooltipPosition } from '../types/graph'
+import { useGraphStore } from '../store/graph-store'
 
 interface TooltipProps {
   node?: Node | null
   edge?: Edge | null
+  trigger?: TooltipTrigger
+  position?: TooltipPosition
 }
 
-export function Tooltip({ node, edge }: TooltipProps) {
+function getPositionStyle(
+  position: TooltipPosition,
+  screenPos: { x: number; y: number } | null,
+): React.CSSProperties {
+  if (position === 'element') {
+    if (!screenPos) return { display: 'none' }
+    return {
+      left: `${screenPos.x + 12}px`,
+      top: `${screenPos.y - 12}px`,
+    }
+  }
+
+  const offset = '20px'
+  switch (position) {
+    case 'top-left':
+      return { top: offset, left: offset }
+    case 'bottom-left':
+      return { bottom: offset, left: offset }
+    case 'bottom-right':
+      return { bottom: offset, right: offset }
+    case 'top-right':
+    default:
+      return { top: offset, right: offset }
+  }
+}
+
+export function Tooltip({
+  node,
+  edge,
+  trigger = 'click',
+  position = 'top-right',
+}: TooltipProps) {
+  const tooltipScreenPosition = useGraphStore((s) => s.tooltipScreenPosition)
+
   if (!node && !edge) return null
+
+  const positionStyle = getPositionStyle(position, tooltipScreenPosition)
+  const dismissHint = trigger === 'hover' ? 'Move away to close' : 'Click again to close'
 
   return (
     <div
       style={{
         position: 'absolute',
-        top: '20px',
-        right: '20px',
-        backgroundColor: 'rgba(0, 0, 0, 0.9)',
+        ...positionStyle,
+        backgroundColor: '#000000',
         color: 'white',
         padding: '12px 16px',
         borderRadius: '8px',
@@ -41,18 +79,18 @@ export function Tooltip({ node, edge }: TooltipProps) {
               <strong>Size:</strong> {node.size}
             </div>
           )}
-          <div style={{ 
-            marginTop: '8px', 
-            fontSize: '11px', 
+          <div style={{
+            marginTop: '8px',
+            fontSize: '11px',
             opacity: 0.6,
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
             paddingTop: '8px'
           }}>
-            Click node again to close
+            {dismissHint}
           </div>
         </>
       )}
-      
+
       {edge && (
         <>
           <div style={{ fontWeight: 'bold', marginBottom: '8px', fontSize: '16px' }}>
@@ -68,26 +106,24 @@ export function Tooltip({ node, edge }: TooltipProps) {
               <strong>Weight:</strong> {edge.weight}
             </div>
           )}
-          {/* Display other edge attributes */}
-          {Object.entries(edge).filter(([key]) => 
+          {Object.entries(edge).filter(([key]) =>
             !['source', 'target', 'label', 'weight', 'sourcePosition', 'targetPosition'].includes(key)
           ).map(([key, value]) => (
             <div key={key} style={{ fontSize: '12px', opacity: 0.8, marginBottom: '4px' }}>
               <strong>{key}:</strong> {String(value)}
             </div>
           ))}
-          <div style={{ 
-            marginTop: '8px', 
-            fontSize: '11px', 
+          <div style={{
+            marginTop: '8px',
+            fontSize: '11px',
             opacity: 0.6,
             borderTop: '1px solid rgba(255, 255, 255, 0.1)',
             paddingTop: '8px'
           }}>
-            Click edge again to close
+            {dismissHint}
           </div>
         </>
       )}
     </div>
   )
 }
-

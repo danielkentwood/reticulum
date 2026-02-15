@@ -10,6 +10,7 @@ import type {
   PositionedEdge,
 } from '../types/graph'
 import { WebGLRenderer } from '../renderers/webgl-renderer'
+import { ScreenProjector } from './ScreenProjector'
 
 interface GraphCanvasProps {
   layout: LayoutResult
@@ -20,6 +21,8 @@ interface GraphCanvasProps {
   onNodeHover?: (node: PositionedNode | null) => void
   onEdgeClick?: (edge: PositionedEdge) => void
   onEdgeHover?: (edge: PositionedEdge | null) => void
+  tooltipTarget3D?: { x: number; y: number; z?: number } | null
+  tooltipPositionMode?: string
   width?: number | string
   height?: number | string
 }
@@ -127,13 +130,15 @@ export function GraphCanvas({
   onNodeHover,
   onEdgeClick,
   onEdgeHover,
+  tooltipTarget3D,
+  tooltipPositionMode,
   width = '100%',
   height = '600px',
 }: GraphCanvasProps) {
   const controls = { ...DEFAULT_CONTROLS, ...controlsConfig }
 
   return (
-    <div style={{ width, height, background: theme.background.color }}>
+    <div style={{ width, height, background: theme.background.color, position: 'relative', zIndex: 0 }}>
       <Canvas
         camera={{ position: [0, 0, 800], fov: 50, near: 0.1, far: 5000 }}
         gl={{ antialias: true, alpha: false }}
@@ -163,6 +168,12 @@ export function GraphCanvas({
           }}
           screenSpacePanning={true}
           makeDefault
+        />
+
+        {/* Project tooltip target to screen space */}
+        <ScreenProjector
+          targetPosition={tooltipTarget3D ?? null}
+          enabled={tooltipPositionMode === 'element'}
         />
 
         {/* Render graph */}

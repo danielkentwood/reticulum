@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import type { ReticulumProps, Node, Edge } from '../types/graph'
+import { useMemo, useRef, useState } from 'react'
+import type { ReticulumProps, PositionedNode, PositionedEdge } from '../types/graph'
 import { GraphCanvas } from './GraphCanvas'
 import { Tooltip } from './Tooltip'
 import { normalizeGraphData } from '../utils/data-normalization'
@@ -7,14 +7,6 @@ import { resolveTheme } from '../themes'
 import { useLayout } from '../hooks/useLayout'
 import { useKeyboardNav } from '../hooks/useKeyboardNav'
 import { useGraphStore } from '../store/graph-store'
-
-const DEFAULT_ANIMATION = {
-  enabled: true,
-  speed: 1.0,
-  particleEffects: false,
-  edgePulse: false,
-  layoutTransition: 500,
-}
 
 export function Reticulum({
   data,
@@ -27,10 +19,13 @@ export function Reticulum({
   onNodeHover,
   onEdgeClick,
   customization,
-  animation,
   controls,
+  tooltip: tooltipConfig,
   accessibility,
 }: ReticulumProps) {
+  const tooltipTrigger = tooltipConfig?.trigger ?? 'click'
+  const tooltipPosition = tooltipConfig?.position ?? 'top-right'
+
   // Normalize input data
   const normalizedData = useMemo(() => {
     try {
@@ -60,12 +55,17 @@ export function Reticulum({
     height: layoutHeight,
   })
 
-  // Animation config
-  const animationConfig = { ...DEFAULT_ANIMATION, ...animation }
+  // State for tooltips
+  const [tooltipNode, setTooltipNode] = useState<PositionedNode | null>(null)
+  const [tooltipEdge, setTooltipEdge] = useState<PositionedEdge | null>(null)
 
-  // State for tooltips (shown on click)
-  const [tooltipNode, setTooltipNode] = useState<Node | null>(null)
-  const [tooltipEdge, setTooltipEdge] = useState<Edge | null>(null)
+  // Clear tooltip state when trigger mode changes (using ref to avoid setState in effect)
+  const prevTriggerRef = useRef(tooltipTrigger)
+  if (prevTriggerRef.current !== tooltipTrigger) {
+    prevTriggerRef.current = tooltipTrigger
+    if (tooltipNode) setTooltipNode(null)
+    if (tooltipEdge) setTooltipEdge(null)
+  }
 
   // Selection store
   const { toggleSelected, setHovered } = useGraphStore()
@@ -74,38 +74,59 @@ export function Reticulum({
   useKeyboardNav(layout?.nodes ?? [], interactive)
 
   // Event handlers
-  const handleNodeClick = (node: Node) => {
-    if (interactive) {
-      toggleSelected(node.id)
-      // Toggle tooltip: if clicking the same node, close it; otherwise show new tooltip
+  const handleNodeClick = (node: PositionedNode) => {
+    if (!interactive) return
+    toggleSelected(node.id)
+    if (tooltipTrigger === 'click') {
       setTooltipNode(tooltipNode?.id === node.id ? null : node)
-      setTooltipEdge(null) // Clear edge tooltip when clicking a node
-      onNodeClick?.(node)
+      setTooltipEdge(null)
     }
+    onNodeClick?.(node)
   }
 
-  const handleNodeHover = (node: Node | null) => {
-    if (interactive) {
-      setHovered(node?.id ?? null)
-      onNodeHover?.(node)
+  const handleNodeHover = (node: PositionedNode | null) => {
+    if (!interactive) return
+    setHovered(node?.id ?? null)
+    if (tooltipTrigger === 'hover') {
+      setTooltipNode(node)
+      setTooltipEdge(null)
     }
+    onNodeHover?.(node)
   }
 
-  const handleEdgeClick = (edge: Edge) => {
-    if (interactive) {
-      // Create edge ID for comparison
+  const handleEdgeClick = (edge: PositionedEdge) => {
+    if (!interactive) return
+    if (tooltipTrigger === 'click') {
       const edgeId = `${edge.source}-${edge.target}`
       const currentEdgeId = tooltipEdge ? `${tooltipEdge.source}-${tooltipEdge.target}` : null
-      
-      // Toggle tooltip: if clicking the same edge, close it; otherwise show new tooltip
       setTooltipEdge(edgeId === currentEdgeId ? null : edge)
-      setTooltipNode(null) // Clear node tooltip when clicking an edge
-      onEdgeClick?.(edge)
+      setTooltipNode(null)
+    }
+    onEdgeClick?.(edge)
+  }
+
+  const handleEdgeHover = (edge: PositionedEdge | null) => {
+    if (!interactive) return
+    if (tooltipTrigger === 'hover') {
+      setTooltipEdge(edge)
+      setTooltipNode(null)
     }
   }
 
-  const handleEdgeHover = (edge: Edge | null) => {
-    // Edge hover callback (currently not used for tooltip, but available for user)
+  // Compute 3D target position for element-following tooltip
+  let tooltipTarget3D: { x: number; y: number; z?: number } | null = null
+  if (tooltipPosition === 'element') {
+    if (tooltipNode) {
+      tooltipTarget3D = { x: tooltipNode.x, y: tooltipNode.y, z: tooltipNode.z }
+    } else if (tooltipEdge) {
+      const sp = tooltipEdge.sourcePosition
+      const tp = tooltipEdge.targetPosition
+      tooltipTarget3D = {
+        x: (sp.x + tp.x) / 2,
+        y: (sp.y + tp.y) / 2,
+        z: ((sp.z ?? 0) + (tp.z ?? 0)) / 2,
+      }
+    }
   }
 
   // Loading state
@@ -154,8 +175,7 @@ export function Reticulum({
       role="img"
       aria-label={accessibility?.ariaLabel || 'Interactive graph visualization'}
       onClick={(e) => {
-        // Close tooltips when clicking on background (not on canvas content)
-        if (e.target === e.currentTarget) {
+        if (tooltipTrigger === 'click' && e.target === e.currentTarget) {
           if (tooltipNode) setTooltipNode(null)
           if (tooltipEdge) setTooltipEdge(null)
         }
@@ -170,12 +190,20 @@ export function Reticulum({
         onNodeHover={handleNodeHover}
         onEdgeClick={handleEdgeClick}
         onEdgeHover={handleEdgeHover}
+        tooltipTarget3D={tooltipTarget3D}
+        tooltipPositionMode={tooltipPosition}
         width={width}
         height={height}
       />
 
-      {interactive && <Tooltip node={tooltipNode} edge={tooltipEdge} />}
+      {interactive && (
+        <Tooltip
+          node={tooltipNode}
+          edge={tooltipEdge}
+          trigger={tooltipTrigger}
+          position={tooltipPosition}
+        />
+      )}
     </div>
   )
 }
-

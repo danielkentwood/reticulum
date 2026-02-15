@@ -13,6 +13,9 @@ export type {
   Theme,
   ThemeName,
   LayoutAlgorithm,
+  TooltipConfig,
+  TooltipTrigger,
+  TooltipPosition,
 } from './types/graph'
 
 // Themes
