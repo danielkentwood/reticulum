@@ -140,6 +140,7 @@ export function SVGCanvas({
           theme={theme}
           customization={customization}
           filterIdPrefix={filterIdPrefix}
+          viewBoxWidth={viewBox.width}
           onNodeClick={onNodeClick}
           onNodeHover={onNodeHover}
           onEdgeClick={onEdgeClick}

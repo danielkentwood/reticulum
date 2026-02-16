@@ -1,7 +1,8 @@
 import { Html } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useState } from 'react'
 import type { PositionedNode, Theme } from '../types/graph'
+import { useGraphStore } from '../store/graph-store'
 
 interface NodeLabelProps {
   node: PositionedNode
@@ -9,32 +10,28 @@ interface NodeLabelProps {
 }
 
 export function NodeLabel({ node, theme }: NodeLabelProps) {
-  const { camera } = useThree()
-  
-  // Calculate if label should be visible based on zoom and node size
-  const { isVisible, fontSize } = useMemo(() => {
+  const { selectedIds, hoveredId, focusId } = useGraphStore()
+  const [isVisible, setIsVisible] = useState(false)
+
+  const isInteractive = selectedIds.has(node.id) || hoveredId === node.id || focusId === node.id
+
+  // Check visibility every frame based on actual camera distance
+  useFrame(({ camera }) => {
     const nodeSize = node.size ?? theme.node.baseSize
     const cameraDistance = camera.position.z
-    
-    // Calculate effective node size on screen
     const effectiveSize = nodeSize / (cameraDistance / 800)
-    
-    // Larger nodes become visible at greater distances
-    // Smaller nodes only visible when zoomed in closer
-    const visibilityThreshold = 0.015 // Adjust this to control when labels appear
-    const isVisible = effectiveSize > visibilityThreshold
-    
-    // Font size proportional to node size
-    const baseFontSize = 12
-    const fontSize = Math.max(10, Math.min(24, baseFontSize * (nodeSize / theme.node.baseSize)))
-    
-    return { isVisible, fontSize }
-  }, [node.size, theme.node.baseSize, camera.position.z])
+    const shouldShow = isInteractive || effectiveSize > 0.015
+    if (shouldShow !== isVisible) {
+      setIsVisible(shouldShow)
+    }
+  })
 
   if (!isVisible || !node.label) return null
 
-  // Position label to the right of the node
-  const labelOffset = (node.size ?? theme.node.baseSize) + 5
+  const nodeSize = node.size ?? theme.node.baseSize
+  const baseFontSize = 12
+  const fontSize = Math.max(10, Math.min(24, baseFontSize * (nodeSize / theme.node.baseSize)))
+  const labelOffset = nodeSize + 5
 
   return (
     <Html
@@ -60,4 +57,3 @@ export function NodeLabel({ node, theme }: NodeLabelProps) {
     </Html>
   )
 }
-

@@ -1,6 +1,7 @@
 import ELK from 'elkjs/lib/elk.bundled.js'
 import type { GraphData, LayoutResult } from '../types/graph'
 import type { LayoutOptions } from './layout-types'
+import { computeBounds, normalizeToViewport } from './layout-utils'
 
 const elk = new ELK()
 
@@ -17,13 +18,16 @@ export async function runHierarchicalLayout(
     }
   }
 
+  const nodeCount = data.nodes.length
+  const densityScale = Math.max(1, Math.sqrt(nodeCount / 20))
+
   const elkGraph = {
     id: 'root',
     layoutOptions: {
       'elk.direction': options.layeringDirection ?? 'TB',
-      'spacing.nodeNode': '40',
+      'spacing.nodeNode': `${Math.round(40 * densityScale)}`,
       'spacing.edgeEdge': '20',
-      'spacing.nodeNodeBetweenLayers': '60',
+      'spacing.nodeNodeBetweenLayers': `${Math.round(60 * densityScale)}`,
     },
     children: data.nodes.map((node) => ({
       id: node.id,
@@ -51,11 +55,14 @@ export async function runHierarchicalLayout(
     }) ?? []
 
   const bounds = computeBounds(positionedNodes)
+  const normalizedBounds = normalizeToViewport(
+    positionedNodes,
+    bounds,
+    options.width,
+    options.height,
+  )
 
-  // Normalize node positions first
-  normalizeToViewport(positionedNodes, bounds, options.width, options.height)
-
-  // Then calculate edge positions from normalized nodes
+  // Calculate edge positions from normalized nodes
   const positionedEdges = data.edges.map((edge) => {
     const source = positionedNodes.find((n) => n.id === edge.source)
     const target = positionedNodes.find((n) => n.id === edge.target)
@@ -74,51 +81,9 @@ export async function runHierarchicalLayout(
     }
   })
 
-  const normalizedBounds = {
-    minX: -options.width / 2,
-    maxX: options.width / 2,
-    minY: -options.height / 2,
-    maxY: options.height / 2,
-  }
-
   return {
     nodes: positionedNodes,
     edges: positionedEdges,
     bounds: normalizedBounds,
   }
 }
-
-function computeBounds(
-  nodes: { x?: number; y?: number }[],
-): { minX: number; maxX: number; minY: number; maxY: number } {
-  let minX = Number.POSITIVE_INFINITY
-  let maxX = Number.NEGATIVE_INFINITY
-  let minY = Number.POSITIVE_INFINITY
-  let maxY = Number.NEGATIVE_INFINITY
-
-  for (const node of nodes) {
-    minX = Math.min(minX, node.x ?? 0)
-    maxX = Math.max(maxX, node.x ?? 0)
-    minY = Math.min(minY, node.y ?? 0)
-    maxY = Math.max(maxY, node.y ?? 0)
-  }
-
-  return { minX, maxX, minY, maxY }
-}
-
-function normalizeToViewport(
-  nodes: any[],
-  bounds: { minX: number; maxX: number; minY: number; maxY: number },
-  width: number,
-  height: number,
-) {
-  const spanX = Math.max(bounds.maxX - bounds.minX, 1)
-  const spanY = Math.max(bounds.maxY - bounds.minY, 1)
-
-  for (const node of nodes) {
-    node.x = ((node.x ?? 0 - bounds.minX) / spanX - 0.5) * width
-    node.y = ((node.y ?? 0 - bounds.minY) / spanY - 0.5) * height
-  }
-}
-
-

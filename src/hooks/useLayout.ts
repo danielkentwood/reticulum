@@ -25,10 +25,14 @@ export function useLayout(
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Scale layout space so larger graphs have proportionally more room
+  const nodeCount = data.nodes.length
+  const densityScale = Math.max(1, Math.sqrt(nodeCount / 5))
+
   const resolvedOptions: LayoutOptions = useMemo(
     () => ({
-      width: options.width ?? DEFAULT_DIMENSIONS.width,
-      height: options.height ?? DEFAULT_DIMENSIONS.height,
+      width: (options.width ?? DEFAULT_DIMENSIONS.width) * densityScale,
+      height: (options.height ?? DEFAULT_DIMENSIONS.height) * densityScale,
       iterations: options.iterations ?? 200,
       chargeStrength: options.chargeStrength ?? -80,
       linkDistance: options.linkDistance ?? 80,
@@ -41,6 +45,7 @@ export function useLayout(
       options.chargeStrength,
       options.linkDistance,
       options.layeringDirection,
+      densityScale,
     ],
   )
 

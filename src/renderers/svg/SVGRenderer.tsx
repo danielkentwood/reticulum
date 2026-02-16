@@ -8,6 +8,7 @@ interface SVGRendererProps {
   theme: Theme
   customization?: CustomizationConfig
   filterIdPrefix: string
+  viewBoxWidth: number
   onNodeClick?: (node: PositionedNode) => void
   onNodeHover?: (node: PositionedNode | null) => void
   onEdgeClick?: (edge: PositionedEdge) => void
@@ -20,6 +21,7 @@ export function SVGRenderer({
   theme,
   customization,
   filterIdPrefix,
+  viewBoxWidth,
   onNodeClick,
   onNodeHover,
   onEdgeClick,
@@ -43,6 +45,7 @@ export function SVGRenderer({
         theme={theme}
         customization={customization}
         filterIdPrefix={filterIdPrefix}
+        viewBoxWidth={viewBoxWidth}
         onNodeClick={onNodeClick}
         onNodeHover={onNodeHover}
       />

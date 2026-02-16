@@ -7,6 +7,7 @@ interface SVGNodeRendererProps {
   theme: Theme
   customization?: CustomizationConfig
   filterIdPrefix: string
+  viewBoxWidth: number
   onNodeClick?: (node: PositionedNode) => void
   onNodeHover?: (node: PositionedNode | null) => void
 }
@@ -16,9 +17,13 @@ export function SVGNodeRenderer({
   theme,
   customization,
   filterIdPrefix,
+  viewBoxWidth,
   onNodeClick,
   onNodeHover,
 }: SVGNodeRendererProps) {
+  // Scale down visual size for large graphs
+  const sizeScale = Math.min(1, Math.pow(20 / nodes.length, 0.4))
+
   return (
     <g>
       {nodes.map((node) => (
@@ -28,6 +33,8 @@ export function SVGNodeRenderer({
           theme={theme}
           customization={customization}
           filterIdPrefix={filterIdPrefix}
+          viewBoxWidth={viewBoxWidth}
+          sizeScale={sizeScale}
           onNodeClick={onNodeClick}
           onNodeHover={onNodeHover}
         />
@@ -41,6 +48,8 @@ interface SVGNodeProps {
   theme: Theme
   customization?: CustomizationConfig
   filterIdPrefix: string
+  viewBoxWidth: number
+  sizeScale: number
   onNodeClick?: (node: PositionedNode) => void
   onNodeHover?: (node: PositionedNode | null) => void
 }
@@ -50,6 +59,8 @@ function SVGNode({
   theme,
   customization,
   filterIdPrefix,
+  viewBoxWidth,
+  sizeScale,
   onNodeClick,
   onNodeHover,
 }: SVGNodeProps) {
@@ -59,7 +70,8 @@ function SVGNode({
   const isHovered = hoveredId === node.id
   const isFocused = focusId === node.id
 
-  const baseSize = customization?.nodeSize?.(node) ?? node.size ?? theme.node.baseSize
+  const rawSize = customization?.nodeSize?.(node) ?? node.size ?? theme.node.baseSize
+  const baseSize = rawSize * sizeScale
   const customColor = customization?.nodeColor?.(node)
   const color = isSelected || isFocused ? theme.palette.accent : (customColor ?? theme.palette.primary)
   const shape = customization?.nodeShape?.(node) ?? 'circle'
@@ -168,22 +180,26 @@ function SVGNode({
         />
       )}
 
-      {/* Label */}
-      {node.label && (
-        <text
-          x={cx + labelOffset}
-          y={cy}
-          fill={labelColor}
-          fontSize={fontSize}
-          fontFamily="system-ui, -apple-system, sans-serif"
-          fontWeight={500}
-          dominantBaseline="central"
-          pointerEvents="none"
-          filter={textGlowFilter ?? textShadowFilter}
-        >
-          {node.label}
-        </text>
-      )}
+      {/* Label — zoom-dependent visibility */}
+      {node.label && (() => {
+        const apparentPx = fontSize * 800 / viewBoxWidth
+        const isInteractive = isSelected || isHovered || isFocused
+        return (isInteractive || apparentPx >= 8) ? (
+          <text
+            x={cx + labelOffset}
+            y={cy}
+            fill={labelColor}
+            fontSize={fontSize}
+            fontFamily="system-ui, -apple-system, sans-serif"
+            fontWeight={500}
+            dominantBaseline="central"
+            pointerEvents="none"
+            filter={textGlowFilter ?? textShadowFilter}
+          >
+            {node.label}
+          </text>
+        ) : null
+      })()}
     </g>
   )
 }

@@ -7,6 +7,22 @@ import {
 } from 'd3-force'
 import type { GraphData, LayoutResult } from '../types/graph'
 import type { LayoutOptions } from './layout-types'
+import { computeBounds, normalizeToViewport } from './layout-utils'
+
+interface SimNode {
+  id: string
+  x: number
+  y: number
+  size?: number
+  [key: string]: unknown
+}
+
+interface SimLink {
+  source: string
+  target: string
+  distance: number
+  strength: number
+}
 
 export async function runForceDirectedLayout(
   data: GraphData,
@@ -21,33 +37,56 @@ export async function runForceDirectedLayout(
     }
   }
 
-  const nodes = data.nodes.map((node) => ({
+  const nodeCount = data.nodes.length
+
+  const nodes: SimNode[] = data.nodes.map((node) => ({
     ...node,
     x: 0,
     y: 0,
   }))
 
-  const links = data.edges.map((edge) => ({
+  // Scale link strength down for dense graphs so charge can push nodes apart
+  const edgeCount = data.edges.length
+  const linkStrengthScale = 1 / Math.max(1, Math.log2(Math.max(edgeCount, 1)))
+
+  const baseLinkDistance = options.linkDistance ?? 60
+  const linkDistanceScale = Math.max(1, Math.sqrt(nodeCount / 10))
+
+  const links: SimLink[] = data.edges.map((edge) => ({
     source: edge.source,
     target: edge.target,
-    distance: options.linkDistance ?? 60,
-    strength: edge.weight ? edge.weight * 0.1 : 0.1,
+    distance: baseLinkDistance * linkDistanceScale,
+    strength: (edge.weight ? edge.weight * 0.1 : 0.1) * linkStrengthScale,
   }))
+
+  // Scale charge aggressively: more nodes need much stronger repulsion
+  const baseCharge = options.chargeStrength ?? -80
+  const chargeScale = Math.max(1, nodeCount / 10)
+  const scaledCharge = baseCharge * chargeScale
+
+  // Scale iterations for convergence with more nodes
+  const baseIterations = options.iterations ?? 150
+  const iterations = Math.min(
+    Math.max(baseIterations, Math.floor(50 + nodeCount * 0.5)),
+    600,
+  )
 
   const simulation = forceSimulation(nodes)
     .force(
       'link',
       forceLink(links)
-        .id((d: any) => d.id)
-        .distance((d) => d.distance ?? options.linkDistance ?? 60)
-        .strength((d) => d.strength ?? 0.1),
+        .id((d) => (d as SimNode).id)
+        .distance((d) => (d as SimLink).distance)
+        .strength((d) => (d as SimLink).strength),
     )
-    .force('charge', forceManyBody().strength(options.chargeStrength ?? -80))
+    .force('charge', forceManyBody().strength(scaledCharge))
     .force('center', forceCenter(0, 0))
-    .force('collision', forceCollide().radius((d: any) => (d.size ?? 6) * 1.2))
+    .force(
+      'collision',
+      forceCollide().radius((d) => ((d as SimNode).size ?? 6) * 4),
+    )
     .stop()
 
-  const iterations = Math.max(options.iterations ?? 150, 50)
   simulation.tick(iterations)
   simulation.stop()
 
@@ -57,11 +96,14 @@ export async function runForceDirectedLayout(
   }))
 
   const bounds = computeBounds(positionedNodes)
-  
-  // Normalize node positions first
-  normalizeToViewport(positionedNodes, bounds, options.width, options.height)
+  const normalizedBounds = normalizeToViewport(
+    positionedNodes,
+    bounds,
+    options.width,
+    options.height,
+  )
 
-  // Then calculate edge positions from normalized nodes
+  // Calculate edge positions from normalized nodes
   const positionedEdges = data.edges.map((edge) => {
     const source = positionedNodes.find((n) => n.id === edge.source)
     const target = positionedNodes.find((n) => n.id === edge.target)
@@ -72,51 +114,9 @@ export async function runForceDirectedLayout(
     }
   })
 
-  const normalizedBounds = {
-    minX: -options.width / 2,
-    maxX: options.width / 2,
-    minY: -options.height / 2,
-    maxY: options.height / 2,
-  }
-
   return {
     nodes: positionedNodes,
     edges: positionedEdges,
     bounds: normalizedBounds,
   }
 }
-
-function computeBounds(
-  nodes: { x?: number; y?: number }[],
-): { minX: number; maxX: number; minY: number; maxY: number } {
-  let minX = Number.POSITIVE_INFINITY
-  let maxX = Number.NEGATIVE_INFINITY
-  let minY = Number.POSITIVE_INFINITY
-  let maxY = Number.NEGATIVE_INFINITY
-
-  for (const node of nodes) {
-    minX = Math.min(minX, node.x ?? 0)
-    maxX = Math.max(maxX, node.x ?? 0)
-    minY = Math.min(minY, node.y ?? 0)
-    maxY = Math.max(maxY, node.y ?? 0)
-  }
-
-  return { minX, maxX, minY, maxY }
-}
-
-function normalizeToViewport(
-  nodes: any[],
-  bounds: { minX: number; maxX: number; minY: number; maxY: number },
-  width: number,
-  height: number,
-) {
-  const spanX = Math.max(bounds.maxX - bounds.minX, 1)
-  const spanY = Math.max(bounds.maxY - bounds.minY, 1)
-
-  for (const node of nodes) {
-    node.x = ((node.x ?? 0 - bounds.minX) / spanX - 0.5) * width
-    node.y = ((node.y ?? 0 - bounds.minY) / spanY - 0.5) * height
-  }
-}
-
-

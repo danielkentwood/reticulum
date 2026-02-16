@@ -21,6 +21,9 @@ export function NodeRenderer({
   onNodeClick,
   onNodeHover,
 }: NodeRendererProps) {
+  // Scale down node visual size for large graphs
+  const sizeScale = Math.min(1, Math.pow(20 / nodes.length, 0.4))
+
   return (
     <>
       <Instances limit={nodes.length} renderOrder={1}>
@@ -40,12 +43,13 @@ export function NodeRenderer({
             node={node}
             theme={theme}
             customization={customization}
+            sizeScale={sizeScale}
             onNodeClick={onNodeClick}
             onNodeHover={onNodeHover}
           />
         ))}
       </Instances>
-      
+
       {/* Render labels */}
       {nodes.map((node) => (
         <NodeLabel key={`label-${node.id}`} node={node} theme={theme} />
@@ -58,6 +62,7 @@ interface NodeInstanceProps {
   node: PositionedNode
   theme: Theme
   customization?: CustomizationConfig
+  sizeScale: number
   onNodeClick?: (node: PositionedNode) => void
   onNodeHover?: (node: PositionedNode | null) => void
 }
@@ -66,6 +71,7 @@ function NodeInstance({
   node,
   theme,
   customization,
+  sizeScale,
   onNodeClick,
   onNodeHover,
 }: NodeInstanceProps) {
@@ -77,8 +83,9 @@ function NodeInstance({
   const isHovered = hoveredId === node.id
   const isFocused = focusId === node.id
 
-  // Apply customization
-  const size = customization?.nodeSize?.(node) ?? node.size ?? theme.node.baseSize
+  // Apply customization, scaled by graph density
+  const rawSize = customization?.nodeSize?.(node) ?? node.size ?? theme.node.baseSize
+  const size = rawSize * sizeScale
   const scale = size * (isHovered ? 1.2 : 1.0)
 
   // Pulse animation for selected nodes

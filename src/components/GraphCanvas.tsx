@@ -96,11 +96,6 @@ function CameraFitter({ layout }: { layout: LayoutResult }) {
       const fovRadians = (camera.fov * Math.PI) / 180
       const distance = (maxDimension / 2) / Math.tan(fovRadians / 2)
       
-      console.log('Actual node bounds:', { minX, maxX, minY, maxY })
-      console.log('Graph center:', { centerX, centerY })
-      console.log('Graph size:', { graphWidth, graphHeight })
-      console.log('Camera distance:', distance)
-      
       // Set OrbitControls target to the center of the graph
       if ('target' in controls) {
         controls.target.set(centerX, centerY, 0)
