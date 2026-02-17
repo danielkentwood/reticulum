@@ -9,26 +9,26 @@
 
 Reticulum transforms complex graph data into stunning, interactive visualizations with minimal effort. Unlike existing tools that require extensive configuration, Reticulum provides curated aesthetic presets that make your graph data instantly beautiful and engaging.
 
-## ✨ Features
+## Features
 
-- 🎨 **Beautiful Themes** - Constellation, minimal, and neural network themes out of the box
-- ⚡ **High Performance** - WebGL-powered rendering with React Three Fiber
-- 🎯 **Multiple Layouts** - Force-directed and hierarchical algorithms included
-- 🎮 **Interactive** - Pan, zoom, select, and hover interactions built-in
-- 🎭 **Customizable** - Override any visual property while maintaining theme aesthetics
-- ♿ **Accessible** - Keyboard navigation and ARIA support
-- 📦 **TypeScript** - Full type safety and excellent IDE support
+- **Beautiful Themes** — Constellation, minimal, and neural network themes out of the box
+- **High Performance** — WebGL-powered rendering via React Three Fiber, with SVG fallback for smaller graphs
+- **Multiple Layouts** — Force-directed (d3-force) and hierarchical (ELK.js) algorithms included
+- **Interactive** — Pan, zoom, select, and hover interactions built-in
+- **Customizable** — Override any visual property while maintaining theme aesthetics
+- **Accessible** — Keyboard navigation and ARIA support
+- **TypeScript** — Full type safety and excellent IDE support
 
-## 🚀 Quick Start
+## Quick Start
 
-### Installation
+### Setup
+
+Clone the repo and install dependencies:
 
 ```bash
-npm install reticulum
-# or
-yarn add reticulum
-# or
-pnpm add reticulum
+git clone <repo-url>
+cd reticulum
+npm install
 ```
 
 ### Basic Usage
@@ -62,7 +62,7 @@ function App() {
 }
 ```
 
-## 🎨 Themes
+## Themes
 
 ### Constellation
 
@@ -94,11 +94,11 @@ Biological/AI-inspired theme with gradient-filled nodes.
 
 **Best for**: ML model visualization, biological networks
 
-## 📐 Layouts
+## Layouts
 
 ### Force-Directed
 
-Physics-based layout that creates natural clustering.
+Physics-based layout using d3-force that creates natural clustering.
 
 ```tsx
 <Reticulum data={data} theme="constellation" layout="force-directed" />
@@ -106,13 +106,13 @@ Physics-based layout that creates natural clustering.
 
 ### Hierarchical
 
-Top-down tree-based arrangement.
+Tree-based arrangement powered by ELK.js with configurable direction.
 
 ```tsx
 <Reticulum data={data} theme="minimal" layout="hierarchical" />
 ```
 
-## 🎛️ Customization
+## Customization
 
 Override specific visual properties while maintaining the theme's aesthetic:
 
@@ -130,7 +130,7 @@ Override specific visual properties while maintaining the theme's aesthetic:
 />
 ```
 
-## 🎮 Interactivity
+## Interactivity
 
 Handle user interactions with standard React patterns:
 
@@ -149,29 +149,39 @@ Handle user interactions with standard React patterns:
 ### Keyboard Navigation
 
 - **Tab** / **Shift+Tab**: Navigate between nodes
-- **Arrow keys**: Pan the viewport
-- **+** / **-**: Zoom in/out
 - **Enter** / **Space**: Select focused node
 - **Escape**: Clear selection
 
-## 📖 API Reference
+## Renderer
+
+Reticulum automatically selects the best renderer based on graph size:
+
+- **SVG** for small graphs (≤ 100 nodes) — crisp rendering, DOM-based
+- **WebGL** for larger graphs — GPU-accelerated via React Three Fiber
+
+You can override this with the `renderer` prop (`'auto'`, `'svg'`, or `'webgl'`).
+
+## API Reference
 
 ### Props
 
 | Prop | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
-| `data` | `GraphData` | ✅ | - | Graph nodes and edges |
-| `theme` | `ThemeName \| Theme` | ✅ | - | Visual theme to apply |
-| `layout` | `LayoutAlgorithm` | ✅ | - | Layout algorithm |
-| `width` | `number \| string` | ❌ | `'100%'` | Container width |
-| `height` | `number \| string` | ❌ | `'600px'` | Container height |
-| `interactive` | `boolean` | ❌ | `true` | Enable interactions |
-| `onNodeClick` | `(node: Node) => void` | ❌ | - | Node click handler |
-| `onNodeHover` | `(node: Node \| null) => void` | ❌ | - | Node hover handler |
-| `onEdgeClick` | `(edge: Edge) => void` | ❌ | - | Edge click handler |
-| `customization` | `CustomizationConfig` | ❌ | - | Theme overrides |
-| `animation` | `AnimationConfig` | ❌ | - | Animation settings |
-| `controls` | `ControlsConfig` | ❌ | - | Pan/zoom settings |
+| `data` | `GraphData` | Yes | — | Graph nodes and edges |
+| `theme` | `ThemeName \| Theme` | Yes | — | Visual theme to apply |
+| `layout` | `LayoutAlgorithm` | Yes | — | Layout algorithm |
+| `width` | `number \| string` | No | `'100%'` | Container width |
+| `height` | `number \| string` | No | `'600px'` | Container height |
+| `interactive` | `boolean` | No | `true` | Enable interactions |
+| `renderer` | `RendererType` | No | `'auto'` | Renderer selection (`'auto'`, `'svg'`, `'webgl'`) |
+| `onNodeClick` | `(node: Node) => void` | No | — | Node click handler |
+| `onNodeHover` | `(node: Node \| null) => void` | No | — | Node hover handler |
+| `onEdgeClick` | `(edge: Edge) => void` | No | — | Edge click handler |
+| `customization` | `CustomizationConfig` | No | — | Theme overrides |
+| `animation` | `AnimationConfig` | No | — | Animation settings |
+| `controls` | `Partial<ControlsConfig>` | No | — | Pan/zoom settings |
+| `tooltip` | `TooltipConfig` | No | — | Tooltip trigger and position |
+| `accessibility` | `{ ariaLabel?: string }` | No | — | Accessibility options |
 
 ### Types
 
@@ -186,62 +196,61 @@ interface Node {
   label?: string
   size?: number
   group?: string
-  [key: string]: any
+  [key: string]: unknown
 }
 
 interface Edge {
   source: string  // node id
   target: string  // node id
   weight?: number
-  [key: string]: any
+  [key: string]: unknown
 }
+
+type ThemeName = 'constellation' | 'minimal' | 'neural'
+type LayoutAlgorithm = 'force-directed' | 'hierarchical'
+type RendererType = 'auto' | 'svg' | 'webgl'
 ```
 
-## 🧪 Development
+## Development
 
 ```bash
 # Install dependencies
 npm install
 
-# Start development server
+# Start Vite dev server
 npm run dev
 
 # Run Storybook
 npm run storybook
 
-# Run tests
+# Run tests (watch mode)
 npm test
 
+# Run tests once
+npm test -- --run
+
+# Lint
+npm run lint
+
 # Build library
-npm run build:lib
+npm run build
 ```
 
-## 📊 Performance
+## Tech Stack
 
-- **Small graphs** (< 100 nodes): 60 FPS
-- **Medium graphs** (100-1,000 nodes): 60 FPS, < 100ms initial render
-- **Large graphs** (1,000+ nodes): 30+ FPS with optimizations
+- **React** 18/19 (peer dependency)
+- **Three.js** via React Three Fiber — WebGL rendering
+- **D3-force** — Force-directed layout
+- **ELK.js** — Hierarchical layout
+- **Zustand** — State management
+- **Vite** — Library-mode build (ES + UMD)
+- **Vitest** — Testing
+- **Storybook** v8 — Component documentation
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
+Contributions are welcome! Please read the [Contributing Guide](CONTRIBUTING.md) for details.
 
-## 📄 License
+## License
 
-MIT © [Your Name]
-
-## 🙏 Acknowledgments
-
-Built with:
-- [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) - React renderer for Three.js
-- [Three.js](https://threejs.org/) - WebGL rendering
-- [D3 Force](https://github.com/d3/d3-force) - Force-directed layout
-- [ELK.js](https://github.com/kieler/elkjs) - Hierarchical layout
-- [Zustand](https://github.com/pmndrs/zustand) - State management
-
-## 🔗 Links
-
-- [Documentation](https://reticulum.dev)
-- [Storybook](https://storybook.reticulum.dev)
-- [GitHub](https://github.com/yourusername/reticulum)
-- [npm](https://www.npmjs.com/package/reticulum)
+MIT

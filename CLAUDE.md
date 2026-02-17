@@ -9,7 +9,7 @@ Reticulum is a React component library for graph visualizations, built with WebG
 - **Language**: TypeScript (strict mode, ES2022 target)
 - **Framework**: React 18/19 (peer dependency)
 - **Rendering**: Three.js via `@react-three/fiber` and `@react-three/drei`
-- **Layouts**: D3-force (force-directed), ELK.js (hierarchical)
+- **Layouts**: D3-force (force-directed with optional crossing reduction), graphology (ForceAtlas2, noverlap)
 - **State**: Zustand
 - **Build**: Vite (library mode, outputs ES + UMD)
 - **Tests**: Vitest + jsdom + React Testing Library
@@ -33,7 +33,7 @@ npm run storybook    # Storybook on port 6006
 src/
 ├── components/      # React components (Reticulum, GraphCanvas, Controls, NodeLabel, Tooltip)
 ├── renderers/       # WebGL renderers (node, edge, webgl)
-├── layouts/         # Layout algorithms (force-directed, hierarchical)
+├── layouts/         # Layout algorithms (force-directed, forceatlas2, noverlap)
 ├── themes/          # Visual themes (constellation, minimal, neural)
 ├── hooks/           # React hooks (useLayout, useSelection, useKeyboardNav)
 ├── store/           # Zustand store (graph-store.ts)

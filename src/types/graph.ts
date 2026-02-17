@@ -1,4 +1,4 @@
-export type LayoutAlgorithm = 'force-directed' | 'hierarchical'
+export type LayoutAlgorithm = 'force-directed' | 'forceatlas2' | 'noverlap'
 export type ThemeName = 'constellation' | 'minimal' | 'neural'
 export type RendererType = 'auto' | 'svg' | 'webgl'
 

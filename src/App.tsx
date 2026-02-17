@@ -93,7 +93,8 @@ function App() {
             style={{ padding: '5px 8px' }}
           >
             <option value="force-directed">Force-Directed</option>
-            <option value="hierarchical">Hierarchical</option>
+            <option value="forceatlas2">ForceAtlas2</option>
+            <option value="noverlap">Noverlap</option>
           </select>
         </div>
 

@@ -48,7 +48,7 @@ const meta = {
     },
     layout: {
       control: 'select',
-      options: ['force-directed', 'hierarchical'],
+      options: ['force-directed', 'forceatlas2', 'noverlap'],
     },
   },
 } satisfies Meta<typeof Reticulum>
@@ -90,11 +90,22 @@ export const NeuralTheme: Story = {
   },
 }
 
-export const HierarchicalLayout: Story = {
+export const ForceAtlas2Layout: Story = {
   args: {
     data: smallGraphData,
     theme: 'minimal',
-    layout: 'hierarchical',
+    layout: 'forceatlas2',
+    width: 800,
+    height: 600,
+    interactive: true,
+  },
+}
+
+export const NoverlapLayout: Story = {
+  args: {
+    data: smallGraphData,
+    theme: 'constellation',
+    layout: 'noverlap',
     width: 800,
     height: 600,
     interactive: true,

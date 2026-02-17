@@ -14,7 +14,7 @@ that make your graph data instantly beautiful and engaging.
 
 - 🎨 **Beautiful Themes**: Choose from constellation, minimal, and neural network themes
 - ⚡ **High Performance**: WebGL-powered rendering for smooth interactions
-- 🎯 **Layout Algorithms**: Force-directed and hierarchical layouts built-in
+- 🎯 **Layout Algorithms**: Force-directed, ForceAtlas2, and noverlap layouts built-in
 - 🎮 **Interactive**: Pan, zoom, select, and hover interactions out of the box
 - 🎭 **Customizable**: Override any visual property while maintaining theme aesthetics
 - ♿ **Accessible**: Keyboard navigation and ARIA support
@@ -66,10 +66,13 @@ Biological/AI-inspired theme with gradient-filled nodes and organic animations.
 ## Layouts
 
 ### Force-Directed
-Physics-based layout that creates natural clustering. Best for general-purpose networks and social graphs.
+Physics-based layout (d3-force) that creates natural clustering. Supports an optional crossing-reduction force to minimize edge crossings. Best for general-purpose networks and social graphs.
 
-### Hierarchical
-Top-down tree-based arrangement. Perfect for org charts, dependency trees, and taxonomies.
+### ForceAtlas2
+Continuous force-directed algorithm from the Gephi ecosystem (via graphology). Infers sensible settings from graph structure and tends to produce clean, well-separated clusters. Great for medium-to-large networks.
+
+### Noverlap
+A three-stage pipeline: circular initialization, ForceAtlas2 for structure, then noverlap to eliminate node overlaps. Ideal when you need guaranteed separation between nodes.
 
 ## Examples
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { runForceDirectedLayout } from '../layouts/force-directed'
-import { runHierarchicalLayout } from '../layouts/hierarchical'
+import { runForceAtlas2Layout } from '../layouts/forceatlas2'
+import { runNoverlapLayout } from '../layouts/noverlap'
 import type {
   GraphData,
   LayoutAlgorithm,
@@ -15,6 +16,12 @@ interface UseLayoutResult {
 }
 
 const DEFAULT_DIMENSIONS = { width: 800, height: 600 }
+
+const layoutRunners: Record<LayoutAlgorithm, (data: GraphData, opts: LayoutOptions) => Promise<LayoutResult>> = {
+  'force-directed': runForceDirectedLayout,
+  'forceatlas2': runForceAtlas2Layout,
+  'noverlap': runNoverlapLayout,
+}
 
 export function useLayout(
   data: GraphData,
@@ -36,7 +43,11 @@ export function useLayout(
       iterations: options.iterations ?? 200,
       chargeStrength: options.chargeStrength ?? -80,
       linkDistance: options.linkDistance ?? 80,
-      layeringDirection: options.layeringDirection ?? 'TB',
+      minimizeCrossings: options.minimizeCrossings ?? false,
+      forceAtlas2Settings: options.forceAtlas2Settings,
+      forceAtlas2Iterations: options.forceAtlas2Iterations,
+      noverlapSettings: options.noverlapSettings,
+      noverlapMaxIterations: options.noverlapMaxIterations,
     }),
     [
       options.width,
@@ -44,7 +55,11 @@ export function useLayout(
       options.iterations,
       options.chargeStrength,
       options.linkDistance,
-      options.layeringDirection,
+      options.minimizeCrossings,
+      options.forceAtlas2Settings,
+      options.forceAtlas2Iterations,
+      options.noverlapSettings,
+      options.noverlapMaxIterations,
       densityScale,
     ],
   )
@@ -63,10 +78,7 @@ export function useLayout(
       setLoading(true)
       setError(null)
       try {
-        const runner =
-          layoutAlgorithm === 'hierarchical'
-            ? runHierarchicalLayout
-            : runForceDirectedLayout
+        const runner = layoutRunners[layoutAlgorithm]
         const result = await runner(data, resolvedOptions)
         if (!cancelled) {
           setLayout(result)
@@ -89,4 +101,3 @@ export function useLayout(
 
   return { layout, loading, error }
 }
-

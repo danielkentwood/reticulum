@@ -8,6 +8,7 @@ import {
 import type { GraphData, LayoutResult } from '../types/graph'
 import type { LayoutOptions } from './layout-types'
 import { computeBounds, normalizeToViewport } from './layout-utils'
+import { forceCrossingReduction } from './force-crossing-reduction'
 
 interface SimNode {
   id: string
@@ -18,8 +19,8 @@ interface SimNode {
 }
 
 interface SimLink {
-  source: string
-  target: string
+  source: string | SimNode
+  target: string | SimNode
   distance: number
   strength: number
 }
@@ -71,14 +72,13 @@ export async function runForceDirectedLayout(
     600,
   )
 
+  const linkForce = forceLink(links)
+    .id((d) => (d as SimNode).id)
+    .distance((d) => (d as SimLink).distance)
+    .strength((d) => (d as SimLink).strength)
+
   const simulation = forceSimulation(nodes)
-    .force(
-      'link',
-      forceLink(links)
-        .id((d) => (d as SimNode).id)
-        .distance((d) => (d as SimLink).distance)
-        .strength((d) => (d as SimLink).strength),
-    )
+    .force('link', linkForce)
     .force('charge', forceManyBody().strength(scaledCharge))
     .force('center', forceCenter(0, 0))
     .force(
@@ -87,7 +87,28 @@ export async function runForceDirectedLayout(
     )
     .stop()
 
-  simulation.tick(iterations)
+  // Add crossing-reduction force when enabled
+  if (options.minimizeCrossings) {
+    // Run initial ticks to establish positions before crossing detection
+    simulation.tick(Math.floor(iterations * 0.4))
+
+    // Now add the crossing-reduction force with resolved links
+    const resolvedLinks = links.map((link) => ({
+      source: typeof link.source === 'string'
+        ? nodes.find((n) => n.id === link.source)!
+        : link.source,
+      target: typeof link.target === 'string'
+        ? nodes.find((n) => n.id === link.target)!
+        : link.target,
+    }))
+    simulation.force('crossings', forceCrossingReduction(resolvedLinks, 0.5))
+
+    // Run remaining iterations with crossing reduction active
+    simulation.tick(Math.ceil(iterations * 0.6))
+  } else {
+    simulation.tick(iterations)
+  }
+
   simulation.stop()
 
   const positionedNodes = nodes.map((node) => ({
